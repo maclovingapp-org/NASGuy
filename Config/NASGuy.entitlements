@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- NAS Guy runs inside the App Sandbox with only what a NAS client needs:
+	     outgoing connections to the user's own NAS (and QuickConnect resolution),
+	     files the user explicitly picks in open/save panels, and app-scoped
+	     security-scoped bookmarks so a chosen download folder can be reused.
+	     Outgoing connections also carry MaclovingKit's update feed and Report a
+	     Problem; the mach-lookup exceptions let Sparkle 2 hand an update to its
+	     installer from inside the sandbox. The Keychain Sharing group is shared by
+	     every Macloving app. No Full Disk Access, no incoming connections. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spks</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spki</string>
+	</array>
+</dict>
+</plist>

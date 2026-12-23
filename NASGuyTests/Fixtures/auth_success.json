@@ -1,0 +1,9 @@
+{
+ "success": true,
+ "data": {
+  "sid": "FIXTURE-SID-000",
+  "synotoken": "FIXTURE-TOKEN",
+  "did": null,
+  "is_portal_port": false
+ }
+}

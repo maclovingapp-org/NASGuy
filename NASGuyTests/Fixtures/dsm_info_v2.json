@@ -1,0 +1,12 @@
+{
+ "success": true,
+ "data": {
+  "model": "DS220j",
+  "ram": 512,
+  "serial": "FIXTURESERIAL2",
+  "temperature": 38,
+  "temperature_warn": "0",
+  "uptime": 90061,
+  "version_string": "DSM 7.1.1-42962 Update 6"
+ }
+}

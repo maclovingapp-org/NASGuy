@@ -1,0 +1,15 @@
+{
+ "success": true,
+ "data": {
+  "finished": true,
+  "progress": 100,
+  "processed_num": 2,
+  "total": 3,
+  "errors": [
+   {
+    "code": 407,
+    "path": "/Backups/locked.bin"
+   }
+  ]
+ }
+}

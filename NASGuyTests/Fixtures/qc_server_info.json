@@ -1,0 +1,50 @@
+[
+ {
+  "command": "get_server_info",
+  "errno": 0,
+  "version": 1,
+  "env": {
+   "control_host": "cc1.quickconnect.to",
+   "relay_region": "de"
+  },
+  "server": {
+   "ddns": "fixture.synology.me",
+   "fqdn": "NULL",
+   "external": {
+    "ip": "203.0.113.10",
+    "ipv6": "::"
+   },
+   "interface": [
+    {
+     "ip": "192.168.1.20",
+     "name": "eth0"
+    },
+    {
+     "ip": "169.254.3.3",
+     "name": "eth1"
+    }
+   ],
+   "serverID": "123"
+  },
+  "service": {
+   "port": 5001,
+   "ext_port": 15001,
+   "relay_dn": "synr-de1.fixtureid.direct.quickconnect.to",
+   "relay_ip": "198.51.100.7",
+   "relay_port": 43210
+  },
+  "smartdns": {
+   "host": "fixtureid.direct.quickconnect.to",
+   "lan": [
+    "192-168-1-20.fixtureid.direct.quickconnect.to"
+   ]
+  }
+ },
+ {
+  "command": "get_server_info",
+  "errno": 0,
+  "service": {
+   "port": 5000
+  }
+ }
+]

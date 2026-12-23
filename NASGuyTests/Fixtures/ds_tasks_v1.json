@@ -1,0 +1,69 @@
+{
+ "success": true,
+ "data": {
+  "offset": 0,
+  "total": 3,
+  "tasks": [
+   {
+    "id": "dbid_1",
+    "title": "ubuntu.iso",
+    "type": "bt",
+    "status": "downloading",
+    "size": "1000000",
+    "additional": {
+     "detail": {
+      "destination": "Downloads/ISOs",
+      "uri": "magnet:?xt=urn:btih:abc",
+      "create_time": "1780000000",
+      "connected_peers": 12,
+      "connected_seeders": "5",
+      "total_peers": 40,
+      "completed_time": 0
+     },
+     "transfer": {
+      "size_downloaded": "250000",
+      "size_uploaded": "1000",
+      "speed_download": 50000,
+      "speed_upload": "200"
+     },
+     "file": [
+      {
+       "filename": "ubuntu.iso",
+       "size": "1000000",
+       "size_downloaded": "250000",
+       "priority": "normal"
+      }
+     ]
+    }
+   },
+   {
+    "id": "dbid_2",
+    "title": "archive.zip",
+    "type": "http",
+    "status": "finished",
+    "size": 5000,
+    "additional": {
+     "detail": {
+      "destination": "Downloads",
+      "uri": "https://example.test/archive.zip",
+      "completed_time": 1780000500
+     },
+     "transfer": {
+      "size_downloaded": 5000,
+      "speed_download": 0
+     }
+    }
+   },
+   {
+    "id": "dbid_3",
+    "title": "broken.bin",
+    "type": "ftp",
+    "status": "error",
+    "status_extra": {
+     "error_detail": "broken_link"
+    },
+    "size": "0"
+   }
+  ]
+ }
+}

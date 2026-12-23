@@ -1,0 +1,15 @@
+{
+ "success": true,
+ "data": {
+  "model": "DS920+",
+  "serial": "FIXTURESERIAL1",
+  "firmware_ver": "DSM 7.2.1-69057 Update 5",
+  "up_time": "100:30:15",
+  "sys_temp": "44",
+  "temperature_warning": false,
+  "ram_size": 4096,
+  "cpu_vendor": "INTEL",
+  "cpu_family": "Celeron",
+  "cpu_series": "J4125"
+ }
+}

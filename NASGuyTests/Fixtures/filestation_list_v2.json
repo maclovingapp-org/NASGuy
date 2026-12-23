@@ -1,0 +1,57 @@
+{
+ "success": true,
+ "data": {
+  "offset": 0,
+  "total": 3,
+  "files": [
+   {
+    "isdir": true,
+    "name": "Folder “quoted”",
+    "path": "/Projects/Folder “quoted”",
+    "additional": {
+     "size": 0,
+     "owner": {
+      "user": "admin",
+      "group": "users"
+     },
+     "time": {
+      "mtime": 1780000000,
+      "crtime": 1779000000
+     },
+     "perm": {
+      "posix": 777
+     }
+    }
+   },
+   {
+    "isdir": false,
+    "name": "日本語 レポート.pdf",
+    "path": "/Projects/日本語 レポート.pdf",
+    "additional": {
+     "size": "123456",
+     "owner": {
+      "user": "admin"
+     },
+     "time": {
+      "mtime": "1780000100"
+     },
+     "perm": {
+      "posix": "644"
+     },
+     "type": "PDF"
+    }
+   },
+   {
+    "isdir": "0",
+    "name": "🚀 plan, final.key",
+    "path": "/Projects/🚀 plan, final.key",
+    "additional": {
+     "size": 9000000000.0,
+     "time": {
+      "mtime": 1780000200000
+     }
+    }
+   }
+  ]
+ }
+}

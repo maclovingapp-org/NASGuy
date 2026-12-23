@@ -1,0 +1,21 @@
+{
+ "success": true,
+ "data": {
+  "total": 2,
+  "tasks": [
+   {
+    "id": "u1",
+    "title": "future",
+    "status": "quantum_entangled"
+   },
+   {
+    "id": "u2",
+    "title": "missing-status"
+   },
+   {
+    "title": "no-id-dropped",
+    "status": "waiting"
+   }
+  ]
+ }
+}

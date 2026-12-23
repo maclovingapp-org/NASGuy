@@ -1,0 +1,12 @@
+{
+ "command": "request_tunnel",
+ "errno": 0,
+ "env": {
+  "relay_region": "us"
+ },
+ "service": {
+  "relay_ip": "198.51.100.8",
+  "relay_port": 44000,
+  "relay_dn": "synr-us1.fixtureid.direct.quickconnect.to"
+ }
+}

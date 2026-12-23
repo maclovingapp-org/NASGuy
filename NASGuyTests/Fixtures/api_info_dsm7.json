@@ -1,0 +1,375 @@
+{
+ "success": true,
+ "data": {
+  "SYNO.API.Auth": {
+   "maxVersion": 7,
+   "minVersion": 1,
+   "path": "entry.cgi"
+  },
+  "SYNO.API.Auth.Key": {
+   "maxVersion": 7,
+   "minVersion": 7,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.API.Auth.Key.Code": {
+   "maxVersion": 7,
+   "minVersion": 7,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.API.Auth.RedirectURI": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.API.Auth.Type": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.API.Auth.UIConfig": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.API.Info": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.GpuInfo": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.Process": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.ResetButton": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.Status": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.SystemHealth": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Core.System.Utilization": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.DSM.Info": {
+   "maxVersion": 2,
+   "minVersion": 2,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.DownloadStation.BTSearch": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "DownloadStation/btsearch.cgi"
+  },
+  "SYNO.DownloadStation.Info": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "DownloadStation/info.cgi"
+  },
+  "SYNO.DownloadStation.RSS.Feed": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "DownloadStation/RSSfeed.cgi"
+  },
+  "SYNO.DownloadStation.RSS.Site": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "DownloadStation/RSSsite.cgi"
+  },
+  "SYNO.DownloadStation.Schedule": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "DownloadStation/schedule.cgi"
+  },
+  "SYNO.DownloadStation.Statistic": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "DownloadStation/statistic.cgi"
+  },
+  "SYNO.DownloadStation.Task": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "DownloadStation/task.cgi"
+  },
+  "SYNO.FileStation.BackgroundTask": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.CheckExist": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.CheckPermission": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Compress": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.CopyMove": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.CreateFolder": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Delete": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.DirSize": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Download": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.External.GoogleDrive": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Extract": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Favorite": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.FormUpload": {
+   "maxVersion": 2,
+   "minVersion": 2,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Info": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.List": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.MD5": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Mount": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Mount.List": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Notify": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.PhotoUpload": {
+   "maxVersion": 3,
+   "minVersion": 2,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Property": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Property.ACLOwner": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Property.CompressSize": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Property.Mtime": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Rename": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Search": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Search.History": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Settings": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Sharing": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Sharing.Download": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Snapshot": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Thumb": {
+   "maxVersion": 3,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.ThumbInfo": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Timeout": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.UIString": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Upload": {
+   "maxVersion": 3,
+   "minVersion": 2,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.UserGrp": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.VirtualFolder": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Worm": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.FileStation.Worm.Lock": {
+   "maxVersion": 2,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  },
+  "SYNO.Storage.CGI.Storage": {
+   "maxVersion": 1,
+   "minVersion": 1,
+   "path": "entry.cgi",
+   "requestFormat": "JSON"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+[
+ {
+  "command": "get_server_info",
+  "errno": 0,
+  "env": {
+   "control_host": "cc9.quickconnect.to"
+  },
+  "service": {
+   "port": 5001,
+   "ext_port": 0
+  },
+  "server": {
+   "interface": [
+    {
+     "ip": "10.0.0.5"
+    }
+   ]
+  },
+  "smartdns": {
+   "lan": [
+    "10-0-0-5.fixtureid.direct.quickconnect.to"
+   ]
+  }
+ }
+]

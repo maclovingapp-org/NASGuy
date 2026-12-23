@@ -1,0 +1,17 @@
+{
+ "success": true,
+ "data": {
+  "cpu": {
+   "user_load": 12,
+   "system_load": "5",
+   "other_load": 1,
+   "15min_load": 30
+  },
+  "memory": {
+   "total_real": 8000000,
+   "avail_real": 4000000,
+   "real_usage": 47,
+   "memory_size": 8388608
+  }
+ }
+}

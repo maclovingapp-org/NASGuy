@@ -1,0 +1,19 @@
+{
+ "success": true,
+ "data": {
+  "files": [
+   {
+    "name": "no-path-entry.txt"
+   },
+   {
+    "path": "/Share/bare.txt"
+   },
+   {
+    "path": "/Share/nulls.bin",
+    "isdir": null,
+    "additional": null,
+    "name": null
+   }
+  ]
+ }
+}

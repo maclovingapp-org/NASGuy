@@ -1,0 +1,80 @@
+{
+ "success": true,
+ "data": {
+  "disks": [
+   {
+    "id": "sata1",
+    "name": "Drive 1",
+    "model": "ST4000VN008  ",
+    "vendor": "Seagate",
+    "size_total": "4000787030016",
+    "temp": 33,
+    "status": "normal",
+    "smart_status": "normal",
+    "overview_status": "normal",
+    "isSsd": false,
+    "used_by": "reuse_1"
+   },
+   {
+    "id": "sata2",
+    "name": "Drive 2",
+    "model": "ST4000VN008",
+    "vendor": "Seagate",
+    "size_total": 4000787030016,
+    "temp": "41",
+    "status": "normal",
+    "smart_status": "warning",
+    "used_by": "reuse_1"
+   },
+   {
+    "id": "sata3",
+    "longName": "Drive 3",
+    "model": "X",
+    "status": "crashed"
+   },
+   {
+    "id": "sata4",
+    "name": "Drive 4"
+   }
+  ],
+  "storagePools": [
+   {
+    "id": "reuse_1",
+    "num_id": 1,
+    "raidType": "shr_with_1_disk_protect",
+    "status": "normal",
+    "size": {
+     "total": "8000000000000",
+     "used": "7900000000000"
+    },
+    "disks": [
+     "sata1",
+     "sata2"
+    ]
+   }
+  ],
+  "volumes": [
+   {
+    "id": "volume_1",
+    "num_id": 1,
+    "vol_path": "/volume1",
+    "status": "normal",
+    "fs_type": "btrfs",
+    "size": {
+     "total": "7000000000000",
+     "used": "6300000000000"
+    },
+    "pool_path": "reuse_1"
+   },
+   {
+    "id": "volume_2",
+    "vol_path": "/volume2",
+    "status": "degraded",
+    "fs_type": "ext4",
+    "size": {
+     "total": 1000
+    }
+   }
+  ]
+ }
+}

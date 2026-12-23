@@ -1,0 +1,7 @@
+build/
+dist/
+*.xcresult
+xcuserdata/
+.DS_Store
+graphify-out/
+.serena/

@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "data": {
+  "links": [
+   {
+    "id": "Abc123",
+    "url": "https://gofile.me/FIX/Abc123",
+    "path": "/Documents/Budget.xlsx",
+    "name": "Budget.xlsx",
+    "has_password": true,
+    "date_expired": "2026-10-01",
+    "error": 0
+   },
+   {
+    "id": "Def456",
+    "url": "https://gofile.me/FIX/Def456",
+    "path": "/Documents/Notes.md",
+    "error": 0
+   },
+   {
+    "path": "/Documents/missing.txt",
+    "error": 408
+   }
+  ]
+ }
+}

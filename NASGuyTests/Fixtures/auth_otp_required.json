@@ -1,0 +1,14 @@
+{
+ "success": false,
+ "error": {
+  "code": 403,
+  "errors": {
+   "token": "fixture",
+   "types": [
+    {
+     "type": "otp"
+    }
+   ]
+  }
+ }
+}

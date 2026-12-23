@@ -1,0 +1,7 @@
+[
+ {
+  "command": "get_server_info",
+  "errno": 4,
+  "suberrno": 1
+ }
+]

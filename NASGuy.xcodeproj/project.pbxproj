@@ -1,0 +1,580 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4E4700000000000000000D01 /* MaclovingAbout in Frameworks */ = {isa = PBXBuildFile; productRef = 4E4700000000000000000D03 /* MaclovingAbout */; };
+		4E4700000000000000000D04 /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4E4700000000000000000D05 /* MaclovingKit */; };
+		4E4700000000000000000D06 /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = 4E4700000000000000000D07 /* MaclovingOnboarding */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4E4700000000000000000031 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E4700000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E4700000000000000000010;
+			remoteInfo = NASGuy;
+		};
+		4E4700000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E4700000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E4700000000000000000010;
+			remoteInfo = NASGuy;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		4E4700000000000000000020 /* NAS Guy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NAS Guy.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E4700000000000000000021 /* NASGuyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NASGuyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E4700000000000000000022 /* NASGuyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NASGuyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4E4700000000000000000040 /* NASGuy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NASGuy;
+			sourceTree = "<group>";
+		};
+		4E4700000000000000000041 /* NASGuyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NASGuyTests;
+			sourceTree = "<group>";
+		};
+		4E4700000000000000000042 /* NASGuyUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NASGuyUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4E4700000000000000000050 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E4700000000000000000D01 /* MaclovingAbout in Frameworks */,
+				4E4700000000000000000D04 /* MaclovingKit in Frameworks */,
+				4E4700000000000000000D06 /* MaclovingOnboarding in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000051 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000052 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4E4700000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				4E4700000000000000000040 /* NASGuy */,
+				4E4700000000000000000041 /* NASGuyTests */,
+				4E4700000000000000000042 /* NASGuyUITests */,
+				4E4700000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4E4700000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4E4700000000000000000020 /* NAS Guy.app */,
+				4E4700000000000000000021 /* NASGuyTests.xctest */,
+				4E4700000000000000000022 /* NASGuyUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4E4700000000000000000010 /* NASGuy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E4700000000000000000070 /* Build configuration list for PBXNativeTarget "NASGuy" */;
+			buildPhases = (
+				4E4700000000000000000060 /* Sources */,
+				4E4700000000000000000050 /* Frameworks */,
+				4E4700000000000000000063 /* Resources */,
+				4E4700000000000000000066 /* Thin Sparkle to arm64 */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E4700000000000000000040 /* NASGuy */,
+			);
+			name = NASGuy;
+			packageProductDependencies = (
+				4E4700000000000000000D03 /* MaclovingAbout */,
+				4E4700000000000000000D05 /* MaclovingKit */,
+				4E4700000000000000000D07 /* MaclovingOnboarding */,
+			);
+			productName = NASGuy;
+			productReference = 4E4700000000000000000020 /* NAS Guy.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4E4700000000000000000011 /* NASGuyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E4700000000000000000071 /* Build configuration list for PBXNativeTarget "NASGuyTests" */;
+			buildPhases = (
+				4E4700000000000000000061 /* Sources */,
+				4E4700000000000000000051 /* Frameworks */,
+				4E4700000000000000000064 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E4700000000000000000081 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4E4700000000000000000041 /* NASGuyTests */,
+			);
+			name = NASGuyTests;
+			productName = NASGuyTests;
+			productReference = 4E4700000000000000000021 /* NASGuyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4E4700000000000000000012 /* NASGuyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E4700000000000000000072 /* Build configuration list for PBXNativeTarget "NASGuyUITests" */;
+			buildPhases = (
+				4E4700000000000000000062 /* Sources */,
+				4E4700000000000000000052 /* Frameworks */,
+				4E4700000000000000000065 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E4700000000000000000082 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4E4700000000000000000042 /* NASGuyUITests */,
+			);
+			name = NASGuyUITests;
+			productName = NASGuyUITests;
+			productReference = 4E4700000000000000000022 /* NASGuyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4E4700000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					4E4700000000000000000010 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					4E4700000000000000000011 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 4E4700000000000000000010;
+					};
+					4E4700000000000000000012 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 4E4700000000000000000010;
+					};
+				};
+			};
+			buildConfigurationList = 4E4700000000000000000073 /* Build configuration list for PBXProject "NASGuy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4E4700000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4E4700000000000000000D02 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4E4700000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4E4700000000000000000010 /* NASGuy */,
+				4E4700000000000000000011 /* NASGuyTests */,
+				4E4700000000000000000012 /* NASGuyUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4E4700000000000000000063 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000064 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000065 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4E4700000000000000000066 /* Thin Sparkle to arm64 */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/Sparkle.framework",
+			);
+			name = "Thin Sparkle to arm64";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/sparkle-thinned.stamp",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -euo pipefail\n# Sparkle's package ships a universal framework; NAS Guy is Apple silicon only.\nfw=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework\"\n[ -d \"$fw\" ] || { echo \"error: Sparkle.framework not found at $fw\"; exit 1; }\nfind \"$fw/\" -type f -print0 | while IFS= read -r -d '' f; do\n  if lipo -archs \"$f\" 2>/dev/null | grep -qw x86_64; then lipo \"$f\" -thin arm64 -output \"$f.thin\" && mv \"$f.thin\" \"$f\"; fi\ndone\n# Re-sign inside out; the archive export re-signs everything with Developer ID.\nif [ \"$CODE_SIGNING_ALLOWED\" != NO ] && [ -n \"$EXPANDED_CODE_SIGN_IDENTITY\" ]; then\n  B=\"$fw/Versions/B\"\n  for item in \"$B\"/XPCServices/*.xpc \"$B/Updater.app\" \"$B/Autoupdate\" \"$fw\"; do\n    codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" --preserve-metadata=identifier,entitlements,flags --options runtime \"$item\"\n  done\nfi\ntouch \"$DERIVED_FILE_DIR/sparkle-thinned.stamp\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4E4700000000000000000060 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000061 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E4700000000000000000062 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E4700000000000000000081 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E4700000000000000000010 /* NASGuy */;
+			targetProxy = 4E4700000000000000000031 /* PBXContainerItemProxy */;
+		};
+		4E4700000000000000000082 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E4700000000000000000010 /* NASGuy */;
+			targetProxy = 4E4700000000000000000032 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4E4700000000000000000090 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4E4700000000000000000091 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		4E47000000000000000000A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/NASGuy.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				EXECUTABLE_NAME = NASGuy;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 4.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy;
+				PRODUCT_MODULE_NAME = NASGuy;
+				PRODUCT_NAME = "NAS Guy";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		4E47000000000000000000A1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/NASGuy.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				EXECUTABLE_NAME = NASGuy;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 4.0.0;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy;
+				PRODUCT_MODULE_NAME = NASGuy;
+				PRODUCT_NAME = "NAS Guy";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		4E47000000000000000000B0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NAS Guy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NASGuy";
+			};
+			name = Debug;
+		};
+		4E47000000000000000000B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NAS Guy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NASGuy";
+			};
+			name = Release;
+		};
+		4E47000000000000000000C0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_TARGET_NAME = NASGuy;
+			};
+			name = Debug;
+		};
+		4E47000000000000000000C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 4.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.nasguy.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_TARGET_NAME = NASGuy;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E4700000000000000000070 /* Build configuration list for PBXNativeTarget "NASGuy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E47000000000000000000A0 /* Debug */,
+				4E47000000000000000000A1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E4700000000000000000071 /* Build configuration list for PBXNativeTarget "NASGuyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E47000000000000000000B0 /* Debug */,
+				4E47000000000000000000B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E4700000000000000000072 /* Build configuration list for PBXNativeTarget "NASGuyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E47000000000000000000C0 /* Debug */,
+				4E47000000000000000000C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E4700000000000000000073 /* Build configuration list for PBXProject "NASGuy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E4700000000000000000090 /* Debug */,
+				4E4700000000000000000091 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4E4700000000000000000D02 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4E4700000000000000000D03 /* MaclovingAbout */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E4700000000000000000D02 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingAbout;
+		};
+		4E4700000000000000000D05 /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E4700000000000000000D02 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingKit;
+		};
+		4E4700000000000000000D07 /* MaclovingOnboarding */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E4700000000000000000D02 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
+			productName = MaclovingOnboarding;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4E4700000000000000000001 /* Project object */;
+}

@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "data": {
+  "offset": 0,
+  "total": 2,
+  "shares": [
+   {
+    "isdir": true,
+    "name": "Documents",
+    "path": "/Documents",
+    "additional": {
+     "owner": {
+      "user": "admin"
+     },
+     "time": {
+      "mtime": 1780000000
+     }
+    }
+   },
+   {
+    "name": "home",
+    "path": "/home"
+   }
+  ]
+ }
+}

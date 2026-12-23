@@ -1,0 +1,8 @@
+{
+ "success": true,
+ "data": {
+  "sid": "FIXTURE-SID-001",
+  "synotoken": "FIXTURE-TOKEN",
+  "did": "FIXTURE-DEVICE"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "success": true,
+ "data": {
+  "cpu": {},
+  "memory": {
+   "total_real": "8000000",
+   "avail_real": "2000000"
+  }
+ }
+}

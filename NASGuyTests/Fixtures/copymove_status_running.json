@@ -1,0 +1,10 @@
+{
+ "success": true,
+ "data": {
+  "finished": false,
+  "progress": 0.42,
+  "processed_size": 420,
+  "total": 1000,
+  "dest_folder_path": "/Backups"
+ }
+}

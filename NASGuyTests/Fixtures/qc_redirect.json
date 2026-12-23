@@ -1,0 +1,11 @@
+[
+ {
+  "command": "get_server_info",
+  "errno": 4,
+  "suberrno": 2,
+  "sites": [
+   "cnc.quickconnect.to",
+   "usc.quickconnect.to"
+  ]
+ }
+]
