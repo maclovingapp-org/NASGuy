@@ -39,7 +39,7 @@ enum TrustOutcome: Sendable, Equatable {
 ///
 /// `@unchecked Sendable` invariant: `pinnedFingerprint` and `failures` are
 /// only accessed while holding `lock`.
-final class CertificateTrustEvaluator: NSObject, URLSessionDelegate, @unchecked Sendable {
+final class CertificateTrustEvaluator: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private var pinnedFingerprint: String?
     private var failures: [String: DSMError] = [:]
@@ -82,6 +82,29 @@ final class CertificateTrustEvaluator: NSObject, URLSessionDelegate, @unchecked 
             Log.network.notice("TLS trust evaluation failed for a NAS endpoint; connection cancelled")
             return (.cancelAuthenticationChallenge, nil)
         }
+    }
+
+    // MARK: Redirects
+
+    /// Requests carry the password or the session in their body and headers, and a 307 or 308 repeats all
+    /// of it at the new address. So a redirect is only followed to the same NAS, and never from HTTPS to HTTP.
+    /// A refused one ends as the 3xx response it was.
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let origin = response.url, let target = request.url, Self.mayFollowRedirect(from: origin, to: target) else {
+            Log.network.notice("Refused a redirect away from the NAS")
+            return nil
+        }
+        return request
+    }
+
+    static func mayFollowRedirect(from origin: URL, to target: URL) -> Bool {
+        guard let from = origin.host()?.lowercased(), let to = target.host()?.lowercased(),
+              target.scheme == "https" || (target.scheme == "http" && origin.scheme == "http") else { return false }
+        if from == to { return true }
+        // QuickConnect's relay moves between Synology's own servers, which macOS checks the certificates of.
+        let relay = ".quickconnect.to"
+        return origin.scheme == "https" && target.scheme == "https" && from.hasSuffix(relay) && to.hasSuffix(relay)
     }
 
     // MARK: Evaluation

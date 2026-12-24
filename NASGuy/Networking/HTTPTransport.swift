@@ -25,6 +25,8 @@ struct DownloadResult: Sendable {
     var contentType: String?
     var bytesWritten: Int64
     var expectedLength: Int64?
+    /// The server said this is a file (`Content-Disposition`), so it isn't an error message.
+    var isAttachment = false
 }
 
 /// Progress callbacks run on arbitrary threads and must be cheap.
@@ -120,13 +122,14 @@ final class MultipartStreamPump: @unchecked Sendable {
     private let body: MultipartBody
     private let lock = NSLock()
     private var cancelled = false
-    private var thread: Thread?
+    private var sourceFailed = false
     let inputStream: InputStream
     private let outputStream: OutputStream
     static let chunkSize = 256 * 1024
 
-    init(body: MultipartBody) {
+    init(body: MultipartBody, onSourceFailure: @escaping @Sendable () -> Void = {}) {
         self.body = body
+        self.onSourceFailure = onSourceFailure
         var input: InputStream?
         var output: OutputStream?
         Stream.getBoundStreams(withBufferSize: MultipartStreamPump.chunkSize, inputStream: &input, outputStream: &output)
@@ -138,7 +141,6 @@ final class MultipartStreamPump: @unchecked Sendable {
         let thread = Thread { [self] in self.pump() }
         thread.name = "NASGuy.MultipartStreamPump"
         thread.qualityOfService = .userInitiated
-        lock.withLock { self.thread = thread }
         thread.start()
     }
 
@@ -146,18 +148,37 @@ final class MultipartStreamPump: @unchecked Sendable {
         lock.withLock { cancelled = true }
     }
 
+    /// Ends the pump once the request is over. A request cancelled before it began to read leaves the pump's
+    /// thread waiting for room in the stream, for good, unless the reading side is closed.
+    func finish() {
+        cancel()
+        // Closing one that was never opened doesn't wake the writer.
+        if inputStream.streamStatus == .notOpen { inputStream.open() }
+        inputStream.close()
+    }
+
     private var isCancelled: Bool { lock.withLock { cancelled } }
+
+    /// Whether the local file ended early or couldn't be read. The request then promised more bytes than
+    /// there are and can only time out, so `onSourceFailure` lets its owner end it.
+    var didSourceFail: Bool { lock.withLock { sourceFailed } }
+    private let onSourceFailure: @Sendable () -> Void
+
+    private func failSource() {
+        lock.withLock { sourceFailed = true }
+        onSourceFailure()
+    }
 
     private func pump() {
         outputStream.open()
         defer { outputStream.close() }
         guard write(body.head) else { return }
-        guard let handle = try? FileHandle(forReadingFrom: body.file.fileURL) else { return }
+        guard let handle = try? FileHandle(forReadingFrom: body.file.fileURL) else { failSource(); return }
         defer { try? handle.close() }
         var remaining = body.file.length
         while remaining > 0, !isCancelled {
             let count = Int(min(Int64(MultipartStreamPump.chunkSize), remaining))
-            guard let chunk = try? handle.read(upToCount: count), !chunk.isEmpty else { return }
+            guard let chunk = try? handle.read(upToCount: count), !chunk.isEmpty else { failSource(); return }
             guard write(chunk) else { return }
             remaining -= Int64(chunk.count)
         }

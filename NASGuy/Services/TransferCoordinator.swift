@@ -30,6 +30,12 @@ final class TransferProgressReporter: Sendable {
     }
 }
 
+/// A transfer and the work that carries it out.
+struct TransferJob: Sendable {
+    var record: TransferRecord
+    var work: TransferCoordinator.Work
+}
+
 /// Queues and runs file transfers with a bounded number in flight.
 ///
 /// Each transfer has a stable ID, direction, source, destination, byte
@@ -75,6 +81,19 @@ actor TransferCoordinator {
         jobs[record.id] = Job(record: record, work: work)
         queue.append(record.id)
         continuation.yield(.added(record))
+        pump()
+    }
+
+    /// Adds everything first and starts afterwards, so a batch isn't taken for
+    /// finished while its later files are still being added.
+    func enqueue(_ batch: [TransferJob]) {
+        for item in batch {
+            var record = item.record
+            record.state = .queued
+            jobs[record.id] = Job(record: record, work: item.work)
+            queue.append(record.id)
+            continuation.yield(.added(record))
+        }
         pump()
     }
 
@@ -138,8 +157,12 @@ actor TransferCoordinator {
     // MARK: Execution
 
     private func pump() {
-        while running.count < limit, !queue.isEmpty {
-            let id = queue.removeFirst()
+        // Removed from the front together: one at a time is slow for a queue of thousands.
+        var taken = 0
+        defer { queue.removeFirst(taken) }
+        while running.count < limit, taken < queue.count {
+            let id = queue[taken]
+            taken += 1
             guard var job = jobs[id] else { continue }
             running.insert(id)
             job.record.state = .running
@@ -217,7 +240,8 @@ enum TransferJobs {
         { reporter in
             let fileManager = FileManager.default
             try fileManager.createDirectory(at: finalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            let partialURL = FilenameSanitizer.partialURL(for: finalURL)
+            let partialURL = PartialFiles.claim(for: finalURL)
+            defer { PartialFiles.release(partialURL) }
             try? fileManager.removeItem(at: partialURL)
             do {
                 _ = try await files.download(path: remotePath, into: partialURL, progress: reporter.handler)

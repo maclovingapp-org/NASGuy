@@ -359,6 +359,14 @@ final class AppStore {
         case .sessionExpired:
             guard linkState == .connected else { return }
             reconnectActive()
+        case .invalidCredentials, .disabledAccount, .passwordExpired, .passwordChangeRequired:
+            // The account stopped working while connected: ask for it once instead of a banner per refresh.
+            guard linkState == .connected, let id = activeProfileID else { return }
+            linkState = .offline(error.presentation)
+            files?.pause()
+            downloads?.pause()
+            system?.pause()
+            presentReconnectFlow(profileID: id)
         case .untrustedCertificate, .certificateChanged, .hostMismatch:
             linkState = .offline(error.presentation)
             if let id = activeProfileID { presentReconnectFlow(profileID: id) }

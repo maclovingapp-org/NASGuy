@@ -156,7 +156,9 @@ final class FileBrowserStore {
     }
     var renamingID: RemoteFile.ID?
     var renameText = ""
-    static let pageSize = 500
+    nonisolated static let pageSize = 500
+    /// The most items one refresh reads at once.
+    nonisolated static let refreshLimit = 10_000
 
     // MARK: Search
 
@@ -516,7 +518,9 @@ final class FileBrowserStore {
             isLoading = true
             loadError = nil
         }
-        let fetch = listing(for: key, reuseInFlight: reuseFetch)
+        // Pages already loaded are read again along with the first, so a long folder doesn't
+        // shrink to its first page (and lose its place) after every change.
+        let fetch = listing(for: key, reuseInFlight: reuseFetch, showing: preserveSelection ? paging : nil)
         loadTask = Task { [weak self] in
             do {
                 let listing = try await fetch.value
@@ -666,12 +670,12 @@ final class FileBrowserStore {
 
     /// Returns the fetch for `key`, joining one in flight when allowed.
     /// Finished fetches land in the cache even if nobody is waiting anymore.
-    private func listing(for key: ListingKey, reuseInFlight: Bool) -> Task<Listing, Error> {
+    private func listing(for key: ListingKey, reuseInFlight: Bool, showing loaded: Paging? = nil) -> Task<Listing, Error> {
         if reuseInFlight, let running = listingFetches[key] { return running }
         let files = self.files
         let task = Task<Listing, Error> { [weak self] in
             do {
-                let listing = try await Self.fetchListing(key, files: files)
+                let listing = try await Self.fetchListing(key, files: files, showing: loaded)
                 self?.store(listing, for: key)
                 return listing
             } catch {
@@ -722,7 +726,9 @@ final class FileBrowserStore {
 
     /// Fetches the first page of a folder. With folders first, the folder
     /// and file pages are requested together rather than one after another.
-    nonisolated private static func fetchListing(_ key: ListingKey, files: FileStationService) async throws -> Listing {
+    /// `loaded` is what's on screen now, to read at least that much of it again.
+    nonisolated private static func fetchListing(_ key: ListingKey, files: FileStationService, showing loaded: Paging? = nil) async throws -> Listing {
+        func limit(_ count: Int?) -> Int { min(max(pageSize, count ?? 0), refreshLimit) }
         var paging = Paging(foldersFirst: key.foldersFirst)
         if key.path == RemotePath.root {
             let page = try await files.listShares(offset: 0, limit: pageSize, sort: key.sort)
@@ -732,13 +738,13 @@ final class FileBrowserStore {
             return Listing(items: page.items, paging: paging, sharePaths: page.items.map(\.path))
         }
         guard key.foldersFirst else {
-            let page = try await files.list(folder: key.path, offset: 0, limit: pageSize, sort: key.sort, filter: .all)
+            let page = try await files.list(folder: key.path, offset: 0, limit: limit(loaded?.combinedLoaded), sort: key.sort, filter: .all)
             paging.combinedTotal = page.total
             paging.combinedLoaded = page.items.count
             return Listing(items: page.items, paging: paging)
         }
-        async let directoriesPage = files.list(folder: key.path, offset: 0, limit: pageSize, sort: key.sort, filter: .directories)
-        async let filesPage = files.list(folder: key.path, offset: 0, limit: pageSize, sort: key.sort, filter: .files)
+        async let directoriesPage = files.list(folder: key.path, offset: 0, limit: limit(loaded?.directoriesLoaded), sort: key.sort, filter: .directories)
+        async let filesPage = files.list(folder: key.path, offset: 0, limit: limit(loaded?.filesLoaded), sort: key.sort, filter: .files)
         let directories = try await directoriesPage
         var items = directories.items
         paging.directoriesTotal = directories.total
@@ -1334,7 +1340,7 @@ final class FileBrowserStore {
                 }
             }
         }
-        var count = 0
+        var batch: [TransferJob] = []
         for item in plan.files where !skipped.contains(item.relativeComponents.first ?? "") {
             let components = remote(item.relativeComponents)
             let folder = components.dropLast().reduce(destination) { RemotePath.join($0, $1) }
@@ -1344,17 +1350,17 @@ final class FileBrowserStore {
                                         destination: folder, filename: name, totalBytes: item.size)
             record.isRecoverable = true
             let conflict: ConflictResolution? = resolution == .replace && existing.contains(item.relativeComponents.first ?? "") ? .replace : nil
-            app.transfers.enqueue(record, work: TransferJobs.upload(files: files, localURL: item.url, remoteFolder: folder, remoteName: name,
-                                                                    conflict: conflict, preserveModificationDate: preserve))
-            count += 1
+            batch.append(TransferJob(record: record, work: TransferJobs.upload(files: files, localURL: item.url, remoteFolder: folder, remoteName: name,
+                                                                               conflict: conflict, preserveModificationDate: preserve)))
         }
         for unreadable in plan.unreadable {
             let record = TransferRecord(batchID: batchID, profileID: profileID, direction: .upload,
                                         source: (unreadable.path as NSString).abbreviatingWithTildeInPath,
                                         destination: destination, filename: unreadable.lastPathComponent, totalBytes: nil)
-            app.transfers.enqueue(record) { _ in throw DSMError.localFileUnreadable(name: unreadable.lastPathComponent) }
+            batch.append(TransferJob(record: record) { _ in throw DSMError.localFileUnreadable(name: unreadable.lastPathComponent) })
         }
-        if count == 0, plan.unreadable.isEmpty, !emptyDirectories.isEmpty {
+        app.transfers.enqueue(batch)
+        if batch.isEmpty, !emptyDirectories.isEmpty {
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(600))
                 self?.refreshIfShowing([destination])
@@ -1418,49 +1424,55 @@ final class FileBrowserStore {
         let batchID = UUID()
         let profileID = connection.profile.id
         let files = self.files
+        var names = LocalNames()
         for item in targets {
             if item.isDirectory {
                 Task { [weak self] in
                     do {
                         let entries = try await files.enumerate(folder: item.path)
-                        let rootName = FilenameSanitizer.sanitize(item.name)
-                        var root = try FilenameSanitizer.destination(components: [rootName], in: folder, isDirectory: true)
-                        if FileManager.default.fileExists(atPath: root.path), resolution == .keepBoth { root = FilenameSanitizer.uniqueURL(root) }
-                        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-                        for entry in entries {
-                            let components: [String]
-                            do {
-                                components = try FilenameSanitizer.relativeComponents(remotePath: entry.path, remoteRoot: item.path)
-                            } catch {
-                                DiagnosticJournal.note("transfers", .warning, "Skipped an unsafe remote path during folder download")
-                                continue
-                            }
-                            let local = try FilenameSanitizer.destination(components: components, in: root, isDirectory: entry.isDirectory)
-                            if entry.isDirectory {
-                                try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
-                            } else {
-                                let record = TransferRecord(batchID: batchID, profileID: profileID, direction: .download, source: entry.path,
-                                                            destination: (local.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath,
-                                                            filename: local.lastPathComponent, totalBytes: entry.size)
-                                app.transfers.enqueue(record, work: TransferJobs.download(files: files, remotePath: entry.path, localURL: local, conflict: .replace))
-                            }
-                        }
+                        let layout = try await Self.prepareFolder(for: item, entries: entries, in: folder, keepingBoth: resolution == .keepBoth)
+                        app.transfers.enqueue(layout.map { entry in
+                            let record = TransferRecord(batchID: batchID, profileID: profileID, direction: .download, source: entry.remote.path,
+                                                        destination: (entry.local.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath,
+                                                        filename: entry.local.lastPathComponent, totalBytes: entry.remote.size)
+                            return TransferJob(record: record, work: TransferJobs.download(files: files, remotePath: entry.remote.path, localURL: entry.local, conflict: .replace))
+                        })
                     } catch {
                         self?.app?.report(error.asDSMError, context: "downloading a folder")
                     }
                 }
             } else {
                 do {
-                    let local = try FilenameSanitizer.destination(for: item.name, in: folder)
+                    // Two of the items can have the same name (search results from different folders): the
+                    // second is numbered, never put over the first.
+                    let wanted = FilenameSanitizer.sanitize(item.name)
+                    let name = names.next(wanted)
+                    let local = try FilenameSanitizer.destination(for: name, in: folder)
+                    let conflict = name == wanted ? resolution : .keepBoth
                     let record = TransferRecord(batchID: batchID, profileID: profileID, direction: .download, source: item.path,
                                                 destination: (folder.path as NSString).abbreviatingWithTildeInPath,
                                                 filename: local.lastPathComponent, totalBytes: item.size)
-                    app.transfers.enqueue(record, work: TransferJobs.download(files: files, remotePath: item.path, localURL: local, conflict: resolution))
+                    app.transfers.enqueue(record, work: TransferJobs.download(files: files, remotePath: item.path, localURL: local, conflict: conflict))
                 } catch {
                     app.report(error.asDSMError, context: "downloading")
                 }
             }
         }
+    }
+
+    /// Makes the folders of a folder download, away from the main actor, and returns the files to fetch into them.
+    @concurrent nonisolated static func prepareFolder(for item: RemoteFile, entries: [RemoteFile], in folder: URL, keepingBoth: Bool) async throws -> [FolderLayout.Item] {
+        var root = try FilenameSanitizer.destination(components: [item.name], in: folder, isDirectory: true)
+        if keepingBoth, FileManager.default.fileExists(atPath: root.path) { root = FilenameSanitizer.uniqueURL(root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let layout = FolderLayout(entries: entries, remoteRoot: item.path, root: root)
+        if layout.skipped > 0 {
+            DiagnosticJournal.note("transfers", .warning, "Skipped \(layout.skipped) unsafe remote path(s) during folder download")
+        }
+        for entry in layout.items where entry.remote.isDirectory {
+            try FileManager.default.createDirectory(at: entry.local, withIntermediateDirectories: true)
+        }
+        return layout.items.filter { !$0.remote.isDirectory }
     }
 
     // MARK: Share links
@@ -1520,17 +1532,23 @@ final class FileBrowserStore {
             // Items only passed over with the arrow keys aren't fetched.
             if delay > .zero { try? await Task.sleep(for: delay) }
             guard !Task.isCancelled else { return }
+            var folder: URL?
+            var isShown = false
+            // A preview that was passed over or failed leaves nothing behind.
+            defer { if !isShown, let folder { try? FileManager.default.removeItem(at: folder) } }
             do {
-                let folder = try LocalCopies.folder("Previews", id: UUID().uuidString)
+                let made = try LocalCopies.folder("Previews", id: UUID().uuidString)
+                folder = made
                 let url: URL
                 if item.isPreviewable {
-                    url = try FilenameSanitizer.destination(for: item.name, in: folder)
+                    url = try FilenameSanitizer.destination(for: item.name, in: made)
                     _ = try await files.download(path: item.path, into: url, progress: { _, _ in })
                 } else {
-                    url = folder.appending(path: "icon.png")
+                    url = made.appending(path: "icon.png")
                     try SystemFileIcon.png(for: item)?.write(to: url)
                 }
-                guard let self, !Task.isCancelled else { try? FileManager.default.removeItem(at: folder); return }
+                guard let self, !Task.isCancelled else { return }
+                isShown = true
                 self.previewingPath = nil
                 self.quickLookURL = url
             } catch {
@@ -1675,9 +1693,13 @@ enum UploadPlanner {
             }
         }
         // Only directories with no files beneath them need explicit creation.
-        plan.directories = plan.directories.filter { directory in
-            !plan.files.contains { Array($0.relativeComponents.prefix(directory.count)) == directory }
+        var occupied: Set<[String]> = []
+        for file in plan.files {
+            var folder = Array(file.relativeComponents.dropLast())
+            // Its parents were added along with the first file in it.
+            while !folder.isEmpty, occupied.insert(folder).inserted { folder.removeLast() }
         }
+        plan.directories.removeAll { occupied.contains($0) }
         return plan
     }
 }

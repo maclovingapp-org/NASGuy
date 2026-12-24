@@ -100,9 +100,12 @@ actor DSMAPIClient {
         let http = HTTPRequest(url: endpoint.url(forPath: descriptor.path), headers: headers(for: session), body: body, timeout: request.timeout)
         let result = try await transport.download(http, into: fileURL, progress: progress)
         guard result.status == 200 else { throw DSMError.httpStatus(result.status) }
-        if let contentType = result.contentType?.lowercased(), contentType.contains("application/json"), result.bytesWritten < 65_536 {
+        // Whatever type it's labelled as (some DSM releases send errors as text/plain): saving the message as
+        // the file would replace a good copy with it. A file that merely looks like one is an attachment.
+        if !result.isAttachment, result.bytesWritten < 65_536 {
             let data = (try? Data(contentsOf: fileURL)) ?? Data()
-            if let root = try? JSONValue.parse(data), root["success"] != nil {
+            if data.first(where: { ![0x20, 0x09, 0x0A, 0x0D].contains($0) }) == UInt8(ascii: "{"),
+               let root = try? JSONValue.parse(data), root["success"]?.bool == false {
                 _ = try SynologyResponse.unwrap(root, api: request.api)
             }
         }

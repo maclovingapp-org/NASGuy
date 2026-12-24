@@ -86,7 +86,7 @@ final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
         do {
             return try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { continuation in
-                    delegate.setContinuation(continuation)
+                    delegate.result.wait(with: continuation)
                     task.resume()
                 }
             } onCancel: {
@@ -100,7 +100,8 @@ final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
     }
 
     func upload(_ request: HTTPRequest, body: MultipartBody, progress: @escaping TransferProgressHandler) async throws -> HTTPResponse {
-        let pump = MultipartStreamPump(body: body)
+        let source = SourceFailure()
+        let pump = MultipartStreamPump(body: body) { source.task?.cancel() }
         var urlRequest = urlRequest(HTTPRequest(url: request.url, method: "POST", headers: request.headers, body: nil, timeout: request.timeout))
         urlRequest.setValue(body.contentType, forHTTPHeaderField: "Content-Type")
         urlRequest.setValue(String(body.contentLength), forHTTPHeaderField: "Content-Length")
@@ -108,10 +109,12 @@ final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
         let delegate = StreamingUploadDelegate(pump: pump, total: body.contentLength, progress: progress)
         let task = session.uploadTask(withStreamedRequest: urlRequest)
         task.delegate = delegate
+        source.task = task
+        defer { pump.finish() }
         do {
             return try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { continuation in
-                    delegate.setContinuation(continuation)
+                    delegate.result.wait(with: continuation)
                     pump.start()
                     task.resume()
                 }
@@ -122,8 +125,45 @@ final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
         } catch let error as DSMError {
             throw error
         } catch {
+            if pump.didSourceFail, !Task.isCancelled { throw DSMError.localFileUnreadable(name: body.file.filename) }
             throw translate(error, url: request.url)
         }
+    }
+}
+
+/// The upload to end when its local file can't be read to the end. Set before the pump starts.
+private final class SourceFailure: @unchecked Sendable {
+    // Invariant: written once, before the pump's thread that reads it is started.
+    var task: URLSessionTask?
+}
+
+/// A continuation resumed once, with a result that may arrive before the continuation does: a task that
+/// is cancelled as it's created can finish before anyone waits for it, and the transfer then never ended.
+final class SingleResult<Value: Sendable>: @unchecked Sendable {
+    // Invariant: everything is only accessed while holding `lock`.
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, Error>?
+    private var early: Result<Value, Error>?
+    private var isFinished = false
+
+    func wait(with continuation: CheckedContinuation<Value, Error>) {
+        let ready = lock.withLock { () -> Result<Value, Error>? in
+            guard let early else { self.continuation = continuation; return nil }
+            self.early = nil
+            return early
+        }
+        if let ready { continuation.resume(with: ready) }
+    }
+
+    func finish(_ result: Result<Value, Error>) {
+        let waiting = lock.withLock { () -> CheckedContinuation<Value, Error>? in
+            guard !isFinished else { return nil }
+            isFinished = true
+            if continuation == nil { early = result }
+            defer { continuation = nil }
+            return continuation
+        }
+        waiting?.resume(with: result)
     }
 }
 
@@ -141,16 +181,16 @@ private extension HTTPURLResponse {
 /// serially on the session's delegate queue.
 ///
 /// `@unchecked Sendable` invariant: mutable state is only touched from the
-/// serial delegate callbacks, and `continuation` is guarded by `lock`.
+/// serial delegate callbacks; `result` does its own locking.
 private final class StreamingDownloadDelegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let handle: FileHandle
     private let progress: TransferProgressHandler
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<DownloadResult, Error>?
+    let result = SingleResult<DownloadResult>()
     private var written: Int64 = 0
     private var expected: Int64?
     private var status = 0
     private var contentType: String?
+    private var isAttachment = false
     private var writeError: DSMError?
     private var lastReport = Date.distantPast
 
@@ -159,14 +199,11 @@ private final class StreamingDownloadDelegate: NSObject, URLSessionDataDelegate,
         self.progress = progress
     }
 
-    func setContinuation(_ continuation: CheckedContinuation<DownloadResult, Error>) {
-        lock.withLock { self.continuation = continuation }
-    }
-
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse) async -> URLSession.ResponseDisposition {
         if let http = response as? HTTPURLResponse {
             status = http.statusCode
             contentType = http.value(forHTTPHeaderField: "Content-Type")
+            isAttachment = http.value(forHTTPHeaderField: "Content-Disposition") != nil
             expected = http.expectedContentLength > 0 ? http.expectedContentLength : nil
         }
         return .allow
@@ -191,10 +228,6 @@ private final class StreamingDownloadDelegate: NSObject, URLSessionDataDelegate,
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let taskError = error
-        let continuation = lock.withLock { () -> CheckedContinuation<DownloadResult, Error>? in
-            defer { self.continuation = nil }
-            return self.continuation
-        }
         do {
             // Flush to disk before reporting completion.
             try handle.synchronize()
@@ -203,12 +236,13 @@ private final class StreamingDownloadDelegate: NSObject, URLSessionDataDelegate,
             if writeError == nil, taskError == nil { writeError = .localDestinationUnavailable }
         }
         if let writeError {
-            continuation?.resume(throwing: writeError)
+            result.finish(.failure(writeError))
         } else if let taskError {
-            continuation?.resume(throwing: taskError)
+            result.finish(.failure(taskError))
         } else {
             progress(written, expected)
-            continuation?.resume(returning: DownloadResult(status: status, contentType: contentType, bytesWritten: written, expectedLength: expected))
+            result.finish(.success(DownloadResult(status: status, contentType: contentType, bytesWritten: written, expectedLength: expected,
+                                                    isAttachment: isAttachment)))
         }
     }
 }
@@ -220,8 +254,7 @@ private final class StreamingUploadDelegate: NSObject, URLSessionDataDelegate, @
     private let pump: MultipartStreamPump
     private let total: Int64
     private let progress: TransferProgressHandler
-    private let lock = NSLock()
-    private var continuation: CheckedContinuation<HTTPResponse, Error>?
+    let result = SingleResult<HTTPResponse>()
     private var responseData = Data()
     private var status = 0
     private var headers: [String: String] = [:]
@@ -230,10 +263,6 @@ private final class StreamingUploadDelegate: NSObject, URLSessionDataDelegate, @
         self.pump = pump
         self.total = total
         self.progress = progress
-    }
-
-    func setContinuation(_ continuation: CheckedContinuation<HTTPResponse, Error>) {
-        lock.withLock { self.continuation = continuation }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, needNewBodyStream completionHandler: @escaping @Sendable (InputStream?) -> Void) {
@@ -261,14 +290,10 @@ private final class StreamingUploadDelegate: NSObject, URLSessionDataDelegate, @
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         pump.cancel()
-        let continuation = lock.withLock { () -> CheckedContinuation<HTTPResponse, Error>? in
-            defer { self.continuation = nil }
-            return self.continuation
-        }
         if let error {
-            continuation?.resume(throwing: error)
+            result.finish(.failure(error))
         } else {
-            continuation?.resume(returning: HTTPResponse(status: status, headers: headers, body: responseData))
+            result.finish(.success(HTTPResponse(status: status, headers: headers, body: responseData)))
         }
     }
 }

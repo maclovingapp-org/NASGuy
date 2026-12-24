@@ -87,19 +87,15 @@ final class FileIconController: NSObject, NSCollectionViewDataSource, NSCollecti
 
     /// Fades items in and out where the folder changed and slides the others along.
     private func show(_ new: [RemoteFile], animated: Bool) {
-        let difference = new.map(\.id).difference(from: items.map(\.id))
+        // Nil when there are too many changes to animate.
+        let changes = ListChanges.between(items.map(\.id), new.map(\.id))
         let wasEmpty = items.isEmpty
         items = new
-        if !difference.isEmpty {
+        if changes?.isEmpty != true {
             (anchor, lead) = (nil, nil)
-            if animated, !wasEmpty, difference.count <= 200, collection.window != nil {
-                var removed: Set<IndexPath> = [], inserted: Set<IndexPath> = []
-                for change in difference {
-                    switch change {
-                    case .remove(let offset, _, _): removed.insert(IndexPath(item: offset, section: 0))
-                    case .insert(let offset, _, _): inserted.insert(IndexPath(item: offset, section: 0))
-                    }
-                }
+            if animated, !wasEmpty, let changes, collection.window != nil {
+                let removed = Set(changes.removed.map { IndexPath(item: $0, section: 0) })
+                let inserted = Set(changes.inserted.map { IndexPath(item: $0, section: 0) })
                 let target = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? collection : collection.animator()
                 target.performBatchUpdates {
                     collection.deleteItems(at: removed)

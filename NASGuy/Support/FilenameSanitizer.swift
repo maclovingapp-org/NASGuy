@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Makes server-provided names safe to create on this Mac and guarantees a
 /// remote path can never escape the destination folder the user picked.
@@ -102,8 +103,88 @@ enum FilenameSanitizer {
     }
 
     /// Hidden partial-file name in the same folder, so the final move is an
-    /// atomic rename on the same volume.
-    static func partialURL(for finalURL: URL) -> URL {
-        finalURL.deletingLastPathComponent().appending(path: ".\(finalURL.lastPathComponent).nasguy-partial")
+    /// atomic rename on the same volume. Shortened so that a name of the
+    /// longest length a disk takes still leaves room for the ending.
+    static func partialURL(for finalURL: URL, attempt: Int = 1) -> URL {
+        let name = truncate(finalURL.lastPathComponent, maxBytes: 200)
+        return finalURL.deletingLastPathComponent().appending(path: ".\(name)\(attempt == 1 ? "" : " \(attempt)").nasguy-partial")
+    }
+}
+
+/// Partial files being written now. Two downloads into the same place (a file fetched twice, or two names
+/// that only differ in capitals) must not write into the same partial file. The name is otherwise always
+/// the same for a file, so what a crash leaves behind is replaced by the next try.
+enum PartialFiles {
+    private static let inUse = OSAllocatedUnfairLock(initialState: Set<String>())
+
+    static func claim(for finalURL: URL) -> URL {
+        inUse.withLock { inUse in
+            var attempt = 1
+            while true {
+                let url = FilenameSanitizer.partialURL(for: finalURL, attempt: attempt)
+                if inUse.insert(key(url)).inserted { return url }
+                attempt += 1
+            }
+        }
+    }
+
+    static func release(_ url: URL) {
+        inUse.withLock { _ = $0.remove(key(url)) }
+    }
+
+    private static func key(_ url: URL) -> String { url.path.precomposedStringWithCanonicalMapping.lowercased() }
+}
+
+/// Where each item of a NAS folder goes on this Mac.
+///
+/// A NAS keeps "Notes.txt" and "notes.txt" apart, and allows names a Mac doesn't. Items whose local names
+/// would be the same get numbers, so none silently replaces another.
+struct FolderLayout {
+    struct Item: Equatable {
+        var remote: RemoteFile
+        var local: URL
+    }
+
+    private(set) var items: [Item] = []
+    /// Entries left out because their path isn't inside the folder.
+    private(set) var skipped = 0
+
+    init(entries: [RemoteFile], remoteRoot: String, root: URL) {
+        var folders: [String: URL] = [remoteRoot: root]
+        var names: [URL: LocalNames] = [:]
+        func place(_ path: String, isDirectory: Bool) -> URL? {
+            if isDirectory, let known = folders[path] { return known }
+            let parentPath = RemotePath.parent(of: path)
+            guard parentPath.count < path.count, let parent = folders[parentPath] ?? place(parentPath, isDirectory: true) else { return nil }
+            let name = FilenameSanitizer.sanitize(RemotePath.lastComponent(path))
+            let unique = names[parent, default: LocalNames()].next(name)
+            let url = parent.appending(path: unique, directoryHint: isDirectory ? .isDirectory : .notDirectory)
+            if isDirectory { folders[path] = url }
+            return url
+        }
+        for entry in entries {
+            guard (try? FilenameSanitizer.relativeComponents(remotePath: entry.path, remoteRoot: remoteRoot)) != nil,
+                  let local = place(entry.path, isDirectory: entry.isDirectory) else { skipped += 1; continue }
+            items.append(Item(remote: entry, local: local))
+        }
+    }
+}
+
+/// Hands out names for one folder on this Mac, numbering those that would be the same file there.
+struct LocalNames {
+    private var taken: Set<String> = []
+
+    /// `name`, or `name` with a number when it's already been handed out.
+    mutating func next(_ name: String) -> String {
+        var candidate = name
+        var number = 2
+        let ext = (name as NSString).pathExtension
+        while !taken.insert(candidate.precomposedStringWithCanonicalMapping.lowercased()).inserted {
+            let ending = " \(number)" + (ext.isEmpty ? "" : ".\(ext)")
+            let base = ext.isEmpty ? name : (name as NSString).deletingPathExtension
+            candidate = FilenameSanitizer.truncate(base, maxBytes: max(1, 255 - ending.utf8.count)) + ending
+            number += 1
+        }
+        return candidate
     }
 }

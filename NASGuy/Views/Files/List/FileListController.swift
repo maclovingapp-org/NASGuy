@@ -156,28 +156,20 @@ final class FileListController: NSObject, NSOutlineViewDataSource, NSOutlineView
     private func showChanges(since before: Snapshot) -> Bool {
         var changes: [(parent: FileNode?, removed: IndexSet, inserted: IndexSet)] = []
         var changed: [FileNode] = []
-        func compare(_ parent: FileNode?, _ old: [FileNode], _ new: [FileNode]) {
-            let difference = new.difference(from: old, by: ===)
-            if !difference.isEmpty {
-                var removed = IndexSet(), inserted = IndexSet()
-                for change in difference {
-                    switch change {
-                    case .remove(let offset, _, _): removed.insert(offset)
-                    case .insert(let offset, _, _): inserted.insert(offset)
-                    }
-                }
-                changes.append((parent, removed, inserted))
-            }
+        /// False when there are too many changes to show.
+        func compare(_ parent: FileNode?, _ old: [FileNode], _ new: [FileNode]) -> Bool {
+            guard let difference = ListChanges.between(old.map(ObjectIdentifier.init), new.map(ObjectIdentifier.init)) else { return false }
+            if !difference.isEmpty { changes.append((parent, difference.removed, difference.inserted)) }
             for node in new {
                 let id = ObjectIdentifier(node)
                 guard let file = before.files[id] else { continue }
                 if file != node.file { changed.append(node) }
-                if outline.isItemExpanded(node) { compare(node, before.children[id] ?? [], node.children) }
+                if node.file.isDirectory, outline.isItemExpanded(node), !compare(node, before.children[id] ?? [], node.children) { return false }
             }
+            return true
         }
         // A first listing just appears.
-        guard !before.roots.isEmpty else { return false }
-        compare(nil, before.roots, roots)
+        guard !before.roots.isEmpty, compare(nil, before.roots, roots) else { return false }
         guard changes.reduce(changed.count, { $0 + $1.removed.count + $1.inserted.count }) <= 200 else { return false }
         let effect: NSTableView.AnimationOptions = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? [] : [.effectFade, .slideUp]
         outline.beginUpdates()

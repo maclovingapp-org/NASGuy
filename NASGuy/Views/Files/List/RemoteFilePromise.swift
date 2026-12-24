@@ -45,6 +45,7 @@ final class RemoteFilePromise: NSFilePromiseProvider, NSFilePromiseProviderDeleg
 
     func filePromiseProvider(_ provider: NSFilePromiseProvider, writePromiseTo url: URL) async throws {
         let local = try await RemoteDragExporter.export(item)
+        defer { try? FileManager.default.removeItem(at: local.deletingLastPathComponent()) }
         try FileManager.default.moveItem(at: local, to: url)
     }
 }

@@ -56,7 +56,16 @@ enum RemoteDragExporter {
             .appending(path: "NASGuy Drags", directoryHint: .isDirectory)
             .appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-        let files = current.files
+        do {
+            return try await download(item, into: staging, files: current.files)
+        } catch {
+            // Don't keep half of a large folder where nobody sees it.
+            try? FileManager.default.removeItem(at: staging)
+            throw error
+        }
+    }
+
+    private static func download(_ item: RemoteDragItem, into staging: URL, files: FileStationService) async throws -> URL {
         let name = FilenameSanitizer.sanitize(item.name)
         guard item.isDirectory else {
             let target = try FilenameSanitizer.destination(for: name, in: staging)
@@ -65,15 +74,12 @@ enum RemoteDragExporter {
         }
         let root = try FilenameSanitizer.destination(components: [name], in: staging, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        for entry in try await files.enumerate(folder: item.path) {
-            let components = try FilenameSanitizer.relativeComponents(remotePath: entry.path, remoteRoot: item.path)
-            let local = try FilenameSanitizer.destination(components: components, in: root, isDirectory: entry.isDirectory)
-            if entry.isDirectory {
-                try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
-            } else {
-                try FileManager.default.createDirectory(at: local.deletingLastPathComponent(), withIntermediateDirectories: true)
-                _ = try await files.download(path: entry.path, into: local, progress: { _, _ in })
-            }
+        let layout = FolderLayout(entries: try await files.enumerate(folder: item.path), remoteRoot: item.path, root: root)
+        guard layout.skipped == 0 else { throw DSMError.unsafeRemotePath }
+        for entry in layout.items {
+            try FileManager.default.createDirectory(at: entry.remote.isDirectory ? entry.local : entry.local.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            if !entry.remote.isDirectory { _ = try await files.download(path: entry.remote.path, into: entry.local, progress: { _, _ in }) }
         }
         return root
     }

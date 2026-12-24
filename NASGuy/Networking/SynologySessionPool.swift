@@ -37,6 +37,10 @@ actor SynologySessionPool: DSMCalling {
     private var sessions: [SessionContext: SynologySession] = [:]
     private var primaryContext: SessionContext?
     private var pendingLogins: [SessionContext: Task<SynologySession, Error>] = [:]
+    /// Set once DSM has refused the saved account (a changed password, a disabled account). Screens that
+    /// refresh every few seconds would otherwise sign in with it over and over until DSM's Auto Block
+    /// shuts this Mac out. Cleared by the next sign-in the user makes.
+    private var refusal: DSMError?
 
     init(client: DSMAPIClient, credentials: SessionCredentials, deviceToken: String?) {
         self.client = client
@@ -51,6 +55,7 @@ actor SynologySessionPool: DSMCalling {
     /// `.otpRequired` / `.invalidOTP` for the UI to handle.
     func signIn(context: SessionContext, otp: String?, trustDevice: Bool) async throws -> LoginOutcome {
         guard let credentials else { throw DSMError.sessionExpired }
+        refusal = nil
         let outcome = try await auth.login(context: context, credentials: credentials, otp: otp,
                                            deviceToken: deviceToken, requestDeviceToken: trustDevice)
         sessions[context] = outcome.session
@@ -103,6 +108,7 @@ actor SynologySessionPool: DSMCalling {
                 throw DSMError.otpRequired
             }
         }
+        if let refusal { throw refusal }
         guard let credentials else { throw DSMError.sessionExpired }
         let auth = self.auth
         let token = deviceToken
@@ -126,6 +132,16 @@ actor SynologySessionPool: DSMCalling {
                 return shared
             }
             throw DSMError.otpRequired
+        } catch {
+            noteRefusal(error)
+            throw error
+        }
+    }
+
+    private func noteRefusal(_ error: Error) {
+        switch error.asDSMError {
+        case .invalidCredentials, .disabledAccount, .blockedSourceIP, .passwordExpired, .passwordChangeRequired: refusal = error.asDSMError
+        default: break
         }
     }
 
@@ -185,6 +201,7 @@ actor SynologySessionPool: DSMCalling {
         sessions[context] = nil
         if expired.isShared || context == primaryContext {
             for (key, value) in sessions where value.sid == expired.sid { sessions[key] = nil }
+            if let refusal { throw refusal }
             guard let credentials else { throw DSMError.sessionExpired }
             let primary = primaryContext ?? context
             do {
@@ -193,6 +210,9 @@ actor SynologySessionPool: DSMCalling {
                 sessions[primary] = outcome.session
             } catch DSMError.otpRequired {
                 throw DSMError.sessionExpired
+            } catch {
+                noteRefusal(error)
+                throw error
             }
         }
         DiagnosticJournal.note("auth", .info, "Session renewed for \(context.rawValue)")

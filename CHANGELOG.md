@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.1 — 2026-12-24
+
+- Your password and sign-in are only ever sent to the NAS address you entered, even if the server redirects. If your NAS redirects to another name, enter that address.
+- After you change your password on the NAS, NAS Guy asks for the new one once, so it no longer risks getting blocked.
+- Downloads with names that differ only in capitals no longer overwrite each other.
+- An error from the NAS is never saved as if it were your file.
+- Folders with thousands of files and long transfer lists are much faster.
+
 ## 4.0.0 — 2026-12-19
 
 - Files now works like a Finder window: resizable columns, folders that open in place, and several ways to select items.

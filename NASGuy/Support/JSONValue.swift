@@ -19,10 +19,29 @@ enum JSONValue: Sendable, Equatable {
     case object([String: JSONValue])
 
     static func parse(_ data: Data) throws -> JSONValue {
-        do {
-            return try JSONDecoder().decode(JSONValue.self, from: data)
-        } catch {
+        // `JSONSerialization` rather than `JSONDecoder`: finding out a value's type by trying each one in turn
+        // made reading a long folder listing slow.
+        guard let root = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) else {
             throw DSMError.malformedResponse("The NAS returned data NAS Guy could not read.")
+        }
+        return JSONValue(root)
+    }
+
+    private init(_ value: Any) {
+        switch value {
+        case let text as String: self = .string(text)
+        case let number as NSNumber:
+            if CFGetTypeID(number) == CFBooleanGetTypeID() {
+                self = .bool(number.boolValue)
+            } else if !CFNumberIsFloatType(number), let whole = Int64(exactly: number) {
+                self = .int(whole)
+            } else {
+                // `1.0` counts as a whole number, as it always has here.
+                self = Int64(exactly: number.doubleValue).map(JSONValue.int) ?? .double(number.doubleValue)
+            }
+        case let items as [Any]: self = .array(items.map(JSONValue.init))
+        case let dictionary as [String: Any]: self = .object(dictionary.mapValues(JSONValue.init))
+        default: self = .null
         }
     }
 

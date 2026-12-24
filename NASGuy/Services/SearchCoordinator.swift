@@ -55,7 +55,8 @@ actor SearchSession {
     func loadMore() async throws -> Update {
         guard let taskID, !closed else { throw CancellationError() }
         let (page, done) = try await files.searchResults(taskID: taskID, offset: results.count, limit: Self.pageSize)
-        results.append(contentsOf: page.items.filter { item in !results.contains(where: { $0.path == item.path }) })
+        let known = Set(results.map(\.path))
+        results.append(contentsOf: page.items.filter { !known.contains($0.path) })
         total = page.total
         finished = done
         return Update(generation: generation, results: results, total: total, finished: done)

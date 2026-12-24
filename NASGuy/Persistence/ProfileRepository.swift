@@ -32,8 +32,9 @@ struct ProfileRepository: Sendable {
             return try decoder.decode(Snapshot.self, from: data)
         } catch {
             Log.persistence.error("Saved connections could not be read; starting fresh")
-            // Keep the unreadable file for recovery rather than overwriting it silently.
-            try? FileManager.default.moveItem(at: fileURL, to: directory.appending(path: "profiles.unreadable.json"))
+            // Keep the unreadable file for recovery rather than overwriting it silently,
+            // beside one kept earlier.
+            try? FileManager.default.moveItem(at: fileURL, to: FilenameSanitizer.uniqueURL(directory.appending(path: "profiles.unreadable.json")))
             return Snapshot()
         }
     }
